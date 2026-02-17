@@ -154,5 +154,5 @@ $env:REDIS_ADDR="localhost"
 $env:REDIS_PORT="6379"
 
 # Run the app
-go run main.go
+go run cmd/api/main.go
 ```
