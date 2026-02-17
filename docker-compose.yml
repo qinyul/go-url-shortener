@@ -1,0 +1,59 @@
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: unicorn-db
+    env_file:
+      - .env
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+  cache:
+    image: redis:7-alpine
+    container_name: unicorn-cache
+    ports:
+      - "6379:6379"
+    command:
+      ["redis-server", "--maxmemory 512mb", "--maxmemory-policy allkeys-lru"]
+    restart: unless-stopped
+  migrate:
+    image: migrate/migrate:v4.17.0
+    volumes:
+      - ./migrations:/migrations
+    env_file:
+      - .env
+    command:
+      - -path=/migrations/
+      - -database=${DATABASE_URL}
+      - up
+    depends_on:
+      db:
+        condition: service_healthy
+
+  app:
+    build: .
+    env_file:
+      - .env
+    ports:
+      - "8080:8080"
+    environment:
+      - APP_PORT=${APP_PORT}
+      - APP_HOST=app${APP_PORT}
+      - DATABASE_URL=${DATABASE_URL}
+      - REDIS_ADDR=cache:${REDIS_PORT}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+volumes:
+  postgres_data:

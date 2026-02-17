@@ -1,0 +1,60 @@
+# --- Go ---
+# Binaries
+/bin/
+/dist/
+main
+app
+url-shortener
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test artifacts
+*.out
+*.test
+coverage.txt
+coverage.html
+
+# Dependency directories (if you use vendor)
+vendor/
+
+# --- Environment Variables (CRITICAL) ---
+# Never commit secrets to git!
+.env
+.env.local
+.env.*.local
+
+# --- IDEs & Editors ---
+# VS Code
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+
+# JetBrains (Goland)
+.idea/
+*.iml
+*.iws
+
+# --- OS Specifics ---
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Linux
+*~
+
+# --- Docker ---
+# If you map local volumes for DB data to the project root (bad practice, but happens)
+postgres_data/
+redis_data/
